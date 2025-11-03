@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Vote - Blockchain Voting System</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        .step-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .step-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+        .step-number {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            margin: 0 auto 20px;
+        }
+        .header-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 40px;
+        }
+        .important-note {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+        .security-badge {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">
+            <i class="fas fa-vote-yea"></i> Blockchain Voting
+        </a>
+        <div class="ms-auto">
+            <a href="/" class="btn btn-outline-light">
+                <i class="fas fa-home"></i> Return Home
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Header -->
+<div class="header-section text-center">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-3">
+            <i class="fas fa-book-open"></i> How to Vote
+        </h1>
+        <p class="lead">Follow these simple steps to cast your vote securely using our blockchain voting system</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container pb-5">
+
+    <!-- Step 1 -->
+    <div class="step-card">
+        <div class="step-number bg-primary">1</div>
+        <h3 class="text-center mb-4"><i class="fas fa-user-plus text-primary"></i> Register as a Voter</h3>
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <ul class="list-unstyled">
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Click on "Register as Voter" from the home page</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Enter your full name</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Provide your national ID number</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Create a strong password (minimum 6 characters)</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Select your County, Constituency, and Ward</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Submit your registration</li>
+                </ul>
+            </div>
+            <div class="col-md-4 text-center">
+                <i class="fas fa-id-card" style="font-size: 100px; color: #667eea;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step-card">
+        <div class="step-number bg-success">2</div>
+        <h3 class="text-center mb-4"><i class="fas fa-sign-in-alt text-success"></i> Login to Your Account</h3>
+        <div class="row align-items-center">
+            <div class="col-md-4 text-center">
+                <i class="fas fa-user-lock" style="font-size: 100px; color: #28a745;"></i>
+            </div>
+            <div class="col-md-8">
+                <ul class="list-unstyled">
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Navigate to the login page</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Enter your ID number</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Enter your password</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Click "Login" to access your voter dashboard</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Your blockchain address will be automatically assigned</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step-card">
+        <div class="step-number bg-warning">3</div>
+        <h3 class="text-center mb-4"><i class="fas fa-tachometer-alt text-warning"></i> Access Voter Dashboard</h3>
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <ul class="list-unstyled">
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Review your voter details (County, Constituency, Ward)</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Check your voting status</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> View your blockchain address</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Check if any location updates are pending from admin</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Wait for the voting period to begin</li>
+                </ul>
+            </div>
+            <div class="col-md-4 text-center">
+                <i class="fas fa-desktop" style="font-size: 100px; color: #ffc107;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step-card">
+        <div class="step-number bg-info">4</div>
+        <h3 class="text-center mb-4"><i class="fas fa-vote-yea text-info"></i> Cast Your Vote</h3>
+        <div class="row align-items-center">
+            <div class="col-md-4 text-center">
+                <i class="fas fa-hand-pointer" style="font-size: 100px; color: #17a2b8;"></i>
+            </div>
+            <div class="col-md-8">
+                <ul class="list-unstyled">
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Click "Go Vote" button (only during voting period)</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Review the list of candidates for your region</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Candidates are filtered by your County, Constituency, and Ward</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Click "Vote for [Candidate Name]" for your preferred candidate</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Confirm your selection in the popup modal</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step-card">
+        <div class="step-number bg-danger">5</div>
+        <h3 class="text-center mb-4"><i class="fas fa-check-double text-danger"></i> Vote Confirmation</h3>
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <ul class="list-unstyled">
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Your vote is recorded on the blockchain</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> A transaction hash is generated for verification</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Your voting status changes to "Voted"</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> You cannot vote again (one person, one vote)</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success"></i> Your vote is encrypted and anonymous</li>
+                </ul>
+            </div>
+            <div class="col-md-4 text-center">
+                <i class="fas fa-certificate" style="font-size: 100px; color: #dc3545;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Important Notes -->
+    <div class="important-note">
+        <h4><i class="fas fa-exclamation-triangle"></i> Important Notes</h4>
+        <ul class="mb-0">
+            <li>You can only vote during the scheduled voting period set by the admin</li>
+            <li>Each voter can only cast ONE vote - choose carefully!</li>
+            <li>Once submitted, your vote cannot be changed or deleted</li>
+            <li>Keep your login credentials secure and do not share them</li>
+            <li>If you forget your password, contact the admin for assistance</li>
+            <li>Voting outside the scheduled time will not be possible</li>
+        </ul>
+    </div>
+
+
+
+    <!-- Call to Action -->
+    <div class="text-center mt-5">
+        <h3 class="mb-4">Ready to Vote?</h3>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="/register_voter" class="btn btn-primary btn-lg">
+                <i class="fas fa-user-plus"></i> Register Now
+            </a>
+            <a href="/login" class="btn btn-success btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+            <a href="/" class="btn btn-secondary btn-lg">
+                <i class="fas fa-home"></i> Return Home
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<!-- Footer -->
+<footer class="bg-dark text-white text-center py-4 mt-5">
+    <div class="container">
+        <p class="mb-0">&copy; 2025 Blockchain Voting System. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

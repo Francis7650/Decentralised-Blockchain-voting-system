@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Blockchain Voting</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .sidebar {
+            height: 100vh;
+            background: #212529;
+            color: white;
+            padding-top: 20px;
+            position: sticky;
+            top: 0;
+        }
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 12px;
+            margin: 5px 0;
+            border-radius: 5px;
+        }
+        .sidebar a:hover {
+            background: #0d6efd;
+        }
+        .sidebar a.danger-link {
+            background: rgba(220, 53, 69, 0.2);
+            border: 1px solid #dc3545;
+        }
+        .sidebar a.danger-link:hover {
+            background: #dc3545;
+        }
+        .content {
+            padding: 20px;
+        }
+        .card {
+            border-radius: 12px;
+        }
+        .schedule-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        .danger-zone-card {
+            background: linear-gradient(135deg, #ff6b6b 0%, #c92a2a 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+            box-shadow: 0 4px 15px rgba(201, 42, 42, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav class="col-md-3 col-lg-2 sidebar">
+            <h4 class="text-center">Admin Panel</h4>
+            <hr>
+            <a href="/admin_dashboard"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="/set_voting_schedule"><i class="fas fa-calendar-alt"></i> Set Voting Schedule</a>
+            <a href="/add_candidate"><i class="fas fa-user-plus"></i> Add Candidate</a>
+            <a href="/list_candidates"><i class="fas fa-list"></i> Candidate List</a>
+            <a href="/add_admin"><i class="fas fa-user-shield"></i> Add Admin</a>
+            <a href="/list_admins"><i class="fas fa-users-cog"></i> List Admins</a>
+            <a href="/manage_voters"><i class="fas fa-users"></i> Manage Voters</a>
+            <a href="/view_results"><i class="fas fa-chart-bar"></i> View Results</a>
+            <hr class="bg-secondary">
+            <a href="/reset_election" class="danger-link">
+                <i class="fas fa-trash-restore"></i> Reset Election
+            </a>
+            <a href="/logout" class="text-danger"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="col-md-9 col-lg-10 content">
+            <h2 class="fw-bold mb-4">Welcome, Admin</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <!-- Voting Schedule Banner -->
+            {% if schedule %}
+            <div class="schedule-banner">
+                <h4><i class="fas fa-calendar-check"></i> Current Voting Schedule</h4>
+                <div class="row text-center mt-3">
+                    <div class="col-md-4">
+                        <h6>Date</h6>
+                        <p class="fs-5 mb-0">
+                            {% if schedule.voting_date %}
+                                {{ schedule.voting_date.strftime('%B %d, %Y') }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Start Time</h6>
+                        <p class="fs-5 mb-0">{{ schedule.start_time }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>End Time</h6>
+                        <p class="fs-5 mb-0">{{ schedule.end_time }}</p>
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="/set_voting_schedule" class="btn btn-light">
+                        <i class="fas fa-edit"></i> Update Schedule
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>No Voting Schedule Set!</strong>
+                <a href="/set_voting_schedule" class="alert-link">Click here to set the voting schedule</a>
+            </div>
+            {% endif %}
+
+            <!-- Dashboard Stats -->
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card shadow-sm text-center p-3">
+                        <i class="fas fa-users fa-2x text-primary"></i>
+                        <h5 class="mt-2">Total Voters</h5>
+                        <p class="fs-4 fw-bold">{{ total_voters }}</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm text-center p-3">
+                        <i class="fas fa-user-tie fa-2x text-success"></i>
+                        <h5 class="mt-2">Total Candidates</h5>
+                        <p class="fs-4 fw-bold">{{ total_candidates }}</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm text-center p-3">
+                        <i class="fas fa-vote-yea fa-2x text-warning"></i>
+                        <h5 class="mt-2">Total Votes</h5>
+                        <p class="fs-4 fw-bold">{{ total_votes }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="mt-5">
+                <h4 class="fw-bold">Quick Actions</h4>
+                <div class="d-flex flex-wrap gap-3 mt-3">
+                    <a href="/set_voting_schedule" class="btn btn-primary">
+                        <i class="fas fa-calendar-alt"></i> Set Voting Schedule
+                    </a>
+                    <a href="/add_candidate" class="btn btn-success">
+                        <i class="fas fa-user-plus"></i> Add Candidate
+                    </a>
+                    <a href="/list_candidates" class="btn btn-info">
+                        <i class="fas fa-list"></i> Candidate List
+                    </a>
+                    <a href="/add_admin" class="btn btn-danger">
+                        <i class="fas fa-user-shield"></i> Add Admin
+                    </a>
+                    <a href="/list_admins" class="btn btn-secondary">
+                        <i class="fas fa-users-cog"></i> List Admins
+                    </a>
+                    <a href="/manage_voters" class="btn btn-warning">
+                        <i class="fas fa-users"></i> Manage Voters
+                    </a>
+                    <a href="/view_results" class="btn btn-dark">
+                        <i class="fas fa-chart-bar"></i> View Results
+                    </a>
+                </div>
+            </div>
+
+            <!-- Danger Zone -->
+            {% if total_votes > 0 %}
+            <div class="danger-zone-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-exclamation-triangle"></i> Election Management
+                </h4>
+                <p class="mb-3">
+                    Need to start a new election? You can reset the entire voting system to allow voters to participate in a fresh election.
+                </p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small>Current votes will be deleted | Voter status will be reset</small>
+                    </div>
+                    <a href="/reset_election" class="btn btn-light btn-lg">
+                        <i class="fas fa-trash-restore"></i> Reset Election System
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Candidate</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+   <script>
+    const data = {
+        "Nairobi": {
+            "Westlands": ["Kitisuru", "Kangemi", "parklands"],
+            "Dagoretti North": ["Kilimani", "Kileleshwa", "Kabiro"],
+            "Lang’ata": ["Karen", "Nairobi West", "South C"],
+            "Kasarani": ["Clay City", "Mwiki", "Njiru"],
+            "Embakasi East": ["Upper Savannah", "Lower Savannah", "Mihango"]
+        },
+        "Kiambu": {
+            "Thika Town": ["Township", "Hospital", "Kamenu"],
+            "Juja": ["Kalimoni", "Murera", "Theta"],
+            "Ruiru": ["Githurai", "Biashara", "Mwihoko"],
+            "Kiambaa": ["Karuri", "Muchatha", "Ndenderu"],
+            "Gatundu South": ["Kiamwangi", "Ndarugu", "Ngenda"]
+        }
+    };
+
+    function toggleFields() {
+        let position = document.getElementById("position").value;
+        let constituencyDiv = document.getElementById("constituencyDiv");
+        let wardDiv = document.getElementById("wardDiv");
+
+        constituencyDiv.style.display = "none";
+        wardDiv.style.display = "none";
+
+        if (position === "MP") {
+            constituencyDiv.style.display = "block";
+        } else if (position === "MCA") {
+            constituencyDiv.style.display = "block";
+            wardDiv.style.display = "block";
+        }
+    }
+
+    function updateConstituencies() {
+        let county = document.getElementById("county").value;
+        let constituencySelect = document.getElementById("constituency");
+        let wardSelect = document.getElementById("ward");
+
+        constituencySelect.innerHTML = '<option value="">-- Select Constituency --</option>';
+        wardSelect.innerHTML = '<option value="">-- Select Ward --</option>';
+
+        if (county && data[county]) {
+            Object.keys(data[county]).forEach(c => {
+                let opt = document.createElement("option");
+                opt.value = c;
+                opt.text = c;
+                constituencySelect.add(opt);
+            });
+        }
+    }
+
+    function updateWards() {
+        let county = document.getElementById("county").value;
+        let constituency = document.getElementById("constituency").value;
+        let wardSelect = document.getElementById("ward");
+
+        wardSelect.innerHTML = '<option value="">-- Select Ward --</option>';
+
+        if (county && constituency && data[county][constituency]) {
+            data[county][constituency].forEach(w => {
+                let opt = document.createElement("option");
+                opt.value = w;
+                opt.text = w;
+                wardSelect.add(opt);
+            });
+        }
+    }
+</script>
+
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <div class="card shadow p-4">
+        <h3 class="text-center mb-4">Add Candidate</h3>
+        <form method="POST" action="/add_candidate">
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Position</label>
+                <select name="position" id="position" class="form-select" onchange="toggleFields()" required>
+                    <option value="">-- Select Position --</option>
+                    <option value="Governor">Governor</option>
+                    <option value="MP">Member of Parliament (MP)</option>
+                    <option value="MCA">Member of County Assembly (MCA)</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">County</label>
+                <select name="county" id="county" class="form-select" onchange="updateConstituencies()" required>
+                    <option value="">-- Select County --</option>
+                    <option value="Nairobi">Nairobi</option>
+                    <option value="Kiambu">Kiambu</option>
+                </select>
+            </div>
+
+            <!-- Constituency -->
+            <div class="mb-3" id="constituencyDiv" style="display:none;">
+                <label class="form-label">Constituency</label>
+                <select name="constituency" id="constituency" class="form-select" onchange="updateWards()">
+                    <option value="">-- Select Constituency --</option>
+                </select>
+            </div>
+
+            <!-- Ward -->
+            <div class="mb-3" id="wardDiv" style="display:none;">
+                <label class="form-label">Ward</label>
+                <select name="ward" id="ward" class="form-select">
+                    <option value="">-- Select Ward --</option>
+                </select>
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-success">Add Candidate</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Voter Registration</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #4e73df, #1cc88a);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      border: none;
+      border-radius: 1rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .card-header {
+      border-top-left-radius: 1rem;
+      border-top-right-radius: 1rem;
+    }
+    .form-floating > label {
+      color: #6c757d;
+    }
+    .btn-success {
+      background: #1cc88a;
+      border: none;
+    }
+    .btn-success:hover {
+      background: #17a673;
+    }
+    .password-toggle {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #0d6efd;
+      z-index: 10;
+      font-size: 0.875rem;
+      font-weight: 500;
+      user-select: none;
+    }
+    .password-toggle:hover {
+      text-decoration: underline;
+    }
+    .password-wrapper {
+      position: relative;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card">
+        <div class="card-header text-center bg-primary text-white">
+          <h3 class="mb-0"><i class="bi bi-person-badge"></i> Voter Registration</h3>
+        </div>
+        <div class="card-body p-4">
+
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+
+          <form method="POST" action="{{ url_for('register_voter') }}">
+
+            <!-- Full Name -->
+            <div class="form-floating mb-3">
+              <input type="text" class="form-control" name="name" id="name" placeholder="Full Name" required>
+              <label for="name">Full Name</label>
+            </div>
+
+            <!-- ID Number -->
+            <div class="form-floating mb-3">
+              <input type="text" class="form-control" name="id_number" id="id_number" placeholder="ID Number" required>
+              <label for="id_number">ID Number</label>
+            </div>
+
+            <!-- Password with Show/Hide -->
+            <div class="mb-3 password-wrapper">
+              <div class="form-floating">
+                <input type="password" class="form-control" name="password" id="password" placeholder="Password" required>
+                <label for="password">Password (min 6 characters)</label>
+              </div>
+              <span class="password-toggle" id="togglePassword">Show</span>
+            </div>
+
+            <!-- County -->
+            <div class="mb-3">
+              <label class="form-label">County</label>
+              <select class="form-select" id="county" name="county" required>
+                <option value="">-- Select County --</option>
+                <option value="Nairobi">Nairobi</option>
+                <option value="Kiambu">Kiambu</option>
+              </select>
+            </div>
+
+            <!-- Constituency -->
+            <div class="mb-3">
+              <label class="form-label">Constituency</label>
+              <select class="form-select" id="constituency" name="constituency" required>
+                <option value="">-- Select Constituency --</option>
+              </select>
+            </div>
+
+            <!-- Ward -->
+            <div class="mb-4">
+              <label class="form-label">Ward</label>
+              <select class="form-select" id="ward" name="ward" required>
+                <option value="">-- Select Ward --</option>
+              </select>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-success btn-lg">
+                <i class="bi bi-check-circle"></i> Register Now
+              </button>
+            </div>
+            <p class="mt-3 text-center">
+              Already registered? <a href="/login">Login here</a>
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// Password Show/Hide
+const togglePassword = document.getElementById('togglePassword');
+const passwordInput = document.getElementById('password');
+
+togglePassword.addEventListener('click', function() {
+  if (passwordInput.getAttribute('type') === 'password') {
+    passwordInput.setAttribute('type', 'text');
+    this.textContent = 'Hide';
+  } else {
+    passwordInput.setAttribute('type', 'password');
+    this.textContent = 'Show';
+  }
+});
+
+// Location Data
+const data = {
+    "Nairobi": {
+        "Westlands": ["Kangemi", "Kitisuru", "Parklands"],
+        "Langata": ["Karen", "Nairobi West", "South C"],
+        "Embakasi East": ["Upper Savanna", "Lower Savanna", "Mihango"],
+        "Kasarani": ["Clay City", "Mwiki", "Njiru"],
+        "Dagoretti North": ["Kilimani", "Kileleshwa", "Kabiro"]
+    },
+    "Kiambu": {
+        "Thika Town": ["Township", "Hospital", "Kamenu"],
+        "Juja": ["Kalimoni", "Murera", "Theta"],
+        "Ruiru": ["Githurai", "Biashara", "Mwihoko"],
+        "Kiambaa": ["Karuri", "Muchatha", "Ndenderu"],
+        "Gatundu South": ["Kiamwangi", "Ndarugu", "Ngenda"]
+    }
+};
+
+document.getElementById("county").addEventListener("change", function() {
+    const county = this.value;
+    const constituencySelect = document.getElementById("constituency");
+    const wardSelect = document.getElementById("ward");
+    constituencySelect.innerHTML = "<option value=''>-- Select Constituency --</option>";
+    wardSelect.innerHTML = "<option value=''>-- Select Ward --</option>";
+
+    if (county && data[county]) {
+        Object.keys(data[county]).forEach(constituency => {
+            let opt = document.createElement("option");
+            opt.value = constituency;
+            opt.innerHTML = constituency;
+            constituencySelect.appendChild(opt);
+        });
+    }
+});
+
+document.getElementById("constituency").addEventListener("change", function() {
+    const county = document.getElementById("county").value;
+    const constituency = this.value;
+    const wardSelect = document.getElementById("ward");
+    wardSelect.innerHTML = "<option value=''>-- Select Ward --</option>";
+
+    if (county && constituency && data[county][constituency]) {
+        data[county][constituency].forEach(ward => {
+            let opt = document.createElement("option");
+            opt.value = ward;
+            opt.innerHTML = ward;
+            wardSelect.appendChild(opt);
+        });
+    }
+});
+</script>
+
+</body>
+</html>

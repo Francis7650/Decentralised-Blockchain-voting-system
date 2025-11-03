@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Voter Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .card {
+      border-radius: 1rem;
+    }
+    .card-header {
+      background-color: #343a40;
+      color: white;
+      font-weight: bold;
+    }
+    .btn-action {
+      width: 100%;
+    }
+    .schedule-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .voting-status {
+      padding: 15px;
+      border-radius: 10px;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container mt-5">
+    <div class="card shadow-lg">
+      <div class="card-header text-center">
+        <i class="fas fa-vote-yea"></i> Voter Dashboard
+      </div>
+      <div class="card-body">
+        <h4 class="text-center text-primary mb-3">
+          Welcome, {{ voter.get('name') or voter.get('username', 'Voter') }}!
+        </h4>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Voting Schedule -->
+        {% if schedule %}
+        <div class="schedule-card text-center">
+          <h5><i class="fas fa-calendar-alt"></i> Voting Schedule</h5>
+          <div class="row mt-3">
+            <div class="col-md-4">
+              <h6>Date</h6>
+              <p class="fs-5 mb-0">
+                {% if schedule.voting_date %}
+                  {{ schedule.voting_date.strftime('%B %d, %Y') }}
+                {% endif %}
+              </p>
+            </div>
+            <div class="col-md-4">
+              <h6>Start Time</h6>
+              <p class="fs-5 mb-0">{{ schedule.start_time }}</p>
+            </div>
+            <div class="col-md-4">
+              <h6>End Time</h6>
+              <p class="fs-5 mb-0">{{ schedule.end_time }}</p>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Voting Status Alert -->
+        {% if voting_active %}
+        <div class="voting-status bg-success text-white text-center">
+          <h5><i class="fas fa-check-circle"></i> Voting is Now Active!</h5>
+          <p class="mb-0">You can cast your vote now</p>
+        </div>
+        {% elif schedule %}
+        <div class="voting-status bg-warning text-dark text-center">
+          <h5><i class="fas fa-clock"></i> Voting Not Yet Active</h5>
+          <p class="mb-0">Please wait for the voting period to begin</p>
+        </div>
+        {% else %}
+        <div class="voting-status bg-info text-white text-center">
+          <h5><i class="fas fa-info-circle"></i> No Voting Schedule Set</h5>
+          <p class="mb-0">The admin has not set the voting schedule yet</p>
+        </div>
+        {% endif %}
+
+        <!-- Voter Information -->
+        <div class="mb-4">
+          <h5 class="text-secondary"><i class="fas fa-user"></i> Your Details</h5>
+          <ul class="list-group">
+            <li class="list-group-item"><strong>Name:</strong> {{ voter.get('name') or voter.get('username', 'N/A') }}</li>
+            <li class="list-group-item"><strong>ID Number:</strong> {{ voter['id_number'] }}</li>
+            <li class="list-group-item"><strong>County:</strong> {{ voter['county'] }}</li>
+            <li class="list-group-item"><strong>Constituency:</strong> {{ voter['constituency'] }}</li>
+            <li class="list-group-item"><strong>Ward:</strong> {{ voter['ward'] }}</li>
+            <li class="list-group-item">
+              <strong>Blockchain Address:</strong>
+              <small>{{ voter['eth_address'] or "Not assigned" }}</small>
+            </li>
+            <li class="list-group-item">
+              <strong>Voting Status:</strong>
+              {% if voter['has_voted'] %}
+                <span class="badge bg-success">
+                  <i class="fas fa-check-circle"></i> Voted
+                </span>
+                {% if voter.get('voted_at') %}
+                <small class="text-muted d-block">
+                  Voted on: {{ voter['voted_at'].strftime('%B %d, %Y at %H:%M') }}
+                </small>
+                {% endif %}
+              {% else %}
+                <span class="badge bg-warning text-dark">
+                  <i class="fas fa-hourglass-half"></i> Not Voted
+                </span>
+              {% endif %}
+            </li>
+          </ul>
+        </div>
+
+        <!-- Pending Update Section -->
+        {% if pending_update %}
+        <div class="alert alert-warning">
+          <h5><i class="fas fa-exclamation-triangle"></i> Pending Update Found!</h5>
+          <p>Your registration details are awaiting your confirmation.</p>
+
+          <ul class="list-group mb-3">
+            <li class="list-group-item"><strong>New County:</strong> {{ pending_update['county'] }}</li>
+            <li class="list-group-item"><strong>New Constituency:</strong> {{ pending_update['constituency'] }}</li>
+            <li class="list-group-item"><strong>New Ward:</strong> {{ pending_update['ward'] }}</li>
+            <li class="list-group-item">
+              <strong>Requested by:</strong> {{ pending_update['admin'] }} on
+              {{ pending_update['timestamp'].strftime('%B %d, %Y at %H:%M') }}
+            </li>
+          </ul>
+
+          <div class="d-flex gap-2">
+            <form method="POST" action="{{ url_for('confirm_update') }}">
+              <input type="hidden" name="id_number" value="{{ voter['id_number'] }}">
+              <button class="btn btn-success w-100">
+                <i class="fas fa-check"></i> Confirm Update
+              </button>
+            </form>
+
+            <form method="POST" action="{{ url_for('decline_update') }}">
+              <input type="hidden" name="id_number" value="{{ voter['id_number'] }}">
+              <button class="btn btn-danger w-100">
+                <i class="fas fa-times"></i> Reject Update
+              </button>
+            </form>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Actions -->
+        <div class="mt-4 d-grid gap-2">
+          {% if not voter['has_voted'] %}
+            {% if voting_active %}
+            <a href="{{ url_for('vote') }}" class="btn btn-success btn-lg btn-action">
+              <i class="fas fa-vote-yea"></i> Go Vote Now
+            </a>
+            {% else %}
+            <button class="btn btn-secondary btn-lg btn-action" disabled>
+              <i class="fas fa-clock"></i> Voting Not Active Yet
+            </button>
+            {% endif %}
+          {% else %}
+          <button class="btn btn-success btn-lg btn-action" disabled>
+            <i class="fas fa-check-circle"></i> You have already voted
+          </button>
+          {% endif %}
+
+          <a href="{{ url_for('view_results') }}" class="btn btn-info btn-lg btn-action">
+            <i class="fas fa-chart-bar"></i> View Election Results
+          </a>
+
+          <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-action">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
